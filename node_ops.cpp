@@ -148,7 +148,7 @@ void AddAnswer(TreeNode* leaf, GameTree* tree)
     }
 
     // Старый ответ уходит в "нет", новый - в "да"
-    leaf->yes_branch = CreateNode(new_text, NULL, tree);
+    leaf->yes_branch = CreateNode(new_text, leaf, tree);
     if (CheckTree(tree, leaf->yes_branch) != STATUS_OK)
         return;
 
