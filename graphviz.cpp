@@ -5,10 +5,6 @@
 #include "struct.h"
 #include "graphviz.h"
 
-const char* HTML_FILE = "dump.html";
-const char* DOT_FILE  = "dump.dot";
-const char* SVG_FILE  = "dump.svg";
-
 FILE* OpenDumpFile()
 {
     FILE* file = fopen(HTML_FILE, "w");

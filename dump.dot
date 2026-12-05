@@ -12,13 +12,15 @@ digraph G {
   node_4 -> node_5 [label="да", color="#4cd964"];
   node_5 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Дельфин"];
   node_4 -> node_6 [label="нет", color="#ff6b6b"];
-  node_6 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Собака"];
+  node_6 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Голова болит?"];
+  node_6 -> node_10 [label="да", color="#4cd964"];
+  node_10 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Знаменская"];
+  node_6 -> node_11 [label="нет", color="#ff6b6b"];
+  node_11 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Собака"];
   node_1 -> node_7 [label="нет", color="#ff6b6b"];
   node_7 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Откладывает яйца?"];
   node_7 -> node_8 [label="да", color="#4cd964"];
   node_8 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Крокодил"];
   node_7 -> node_9 [label="нет", color="#ff6b6b"];
-  node_9 [shape=box, style="rounded,filled", fillcolor="#5a1010", color="#ff4d4d", penwidth=3, fontcolor="#ffe6e6", fontname="Arial", label="Пингвин\n[ОШИБКА]"];
-  node_9 -> node_10 [label="да", color="#4cd964"];
-  node_10 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Лев"];
+  node_9 [shape=box, style="rounded,filled", fillcolor="#1b1e3a", color="#7aa2ff", fontcolor="#e6e9ff", fontname="Arial", label="Пингвин"];
 }
