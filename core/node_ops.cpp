@@ -96,7 +96,7 @@ char* AskNewQuestion(TreeNode* leaf, const char* new_animal)
 
 void ReplaceLeafWithQuestion(TreeNode* leaf, char* animal, char* question, GameTree* tree)
 {
-    leaf->yes_branch = CreateNode(animal, leaf, tree);
+    leaf->yes_branch = CreateNode(animal, NULL, tree);
     if (CheckTree(tree, leaf->yes_branch) != STATUS_OK) return;
 
     leaf->no_branch = CreateNode(leaf->text, leaf, tree);
