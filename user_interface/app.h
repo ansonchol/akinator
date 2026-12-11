@@ -1,8 +1,7 @@
 #ifndef GUESS_ANIMAL_APP_H
 #define GUESS_ANIMAL_APP_H
 
-#include <stdio.h>
-#include "struct.h"
+#include "core/struct.h" // Изменен путь
 
 void SetupConsole();
 void CreateDefaultTree(GameTree* tree);

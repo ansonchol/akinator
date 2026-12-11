@@ -2,15 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "struct.h"
-#include "graphviz.h"
+#include "core/struct.h"             // Изменен путь
+#include "verify_graphic/graphviz.h" // Изменен путь
 
 FILE* OpenDumpFile()
 {
+    // Открываем файл в папке dump/
     FILE* file = fopen(HTML_FILE, "w");
     if (file == NULL)
     {
-        printf("[ДАМП] Не удалось создать %s\n", HTML_FILE);
+        fprintf(stderr, "[ДАМП] Не удалось создать %s (проверьте наличие папки dump)\n", HTML_FILE);
         return NULL;
     }
 
@@ -41,32 +42,26 @@ FILE* OpenDumpFile()
 
 void CloseDumpFile(FILE* file)
 {
-    if (file == NULL)
-        return;
-
+    if (file == NULL) return;
     fprintf(file, "</body>\n</html>\n");
     fclose(file);
+    // Открываем файл из папки dump/
     OpenInBrowser(HTML_FILE);
 }
 
 void OpenInBrowser(const char* path)
 {
-    char command[256] = {};
+    char command[512] = {};
     snprintf(command, sizeof(command), "start \"\" \"%s\"", path);
-    int rc = system(command);
-    if (rc != 0)
-        printf("[ДАМП] Не удалось открыть браузер. Откройте вручную: %s\n", path);
+    if (system(command) != 0)
+        fprintf(stderr, "[ДАМП] Не удалось открыть браузер: %s\n", path);
 }
 
-// --- Рекурсивная запись узла с подсветкой ошибки ---
 void WriteDotNode(FILE* dot, TreeNode* node, TreeNode* error_node)
 {
-    if (node == NULL)
-        return;
+    if (node == NULL) return;
 
-    int is_error = (node == error_node);
-
-    if (is_error)
+    if (node == error_node)
     {
         fprintf(dot,
             "  node_%d [shape=box, style=\"rounded,filled\", "
@@ -102,16 +97,15 @@ void WriteDotNode(FILE* dot, TreeNode* node, TreeNode* error_node)
     }
 }
 
-// --- Полный дамп ---
-void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
+void DumpTree(FILE* html, GameTree* tree, TreeNode* error_node)
 {
-    if (html == NULL || tree == NULL)
-        return;
+    if (html == NULL || tree == NULL) return;
 
+    // Сохраняем во временный файл в папке dump/
     FILE* dot = fopen(DOT_FILE, "w");
     if (dot == NULL)
     {
-        printf("[ДАМП] Не удалось создать %s\n", DOT_FILE);
+        fprintf(stderr, "[ДАМП] Не удалось создать %s\n", DOT_FILE);
         return;
     }
 
@@ -119,27 +113,22 @@ void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
     fprintf(dot, "  bgcolor=\"#0f1226\";\n");
     fprintf(dot, "  node [fontsize=12];\n");
     fprintf(dot, "  edge [fontsize=10];\n");
-
-    WriteDotNode(dot, tree->root, dump_error_node);
-
+    WriteDotNode(dot, tree->root, error_node);
     fprintf(dot, "}\n");
     fclose(dot);
 
-    char command[256] = {};
-    snprintf(command, sizeof(command),
-             "dot -Tsvg %s -o %s", DOT_FILE, SVG_FILE);
+    // Генерируем svg в папке dump/
+    char command[512] = {};
+    snprintf(command, sizeof(command), "dot -Tsvg %s -o %s", DOT_FILE, SVG_FILE);
     int rc = system(command);
 
     fprintf(html, "<div class=\"dump-block\">\n");
 
     if (rc != 0)
     {
-        fprintf(html,
-            "<h3>Дамп №%d — ОШИБКА</h3>\n"
-            "<p>Graphviz (dot) не найден в PATH.</p>\n",
-            tree->dumps_count);
+        fprintf(html, "<h3>Дамп №%d — ОШИБКА</h3>\n<p>Graphviz (dot) не найден.</p>\n", tree->dumps_count);
         fprintf(html, "</div>\n");
-        tree->dumps_count = tree->dumps_count + 1;
+        tree->dumps_count++;
         return;
     }
 
@@ -147,7 +136,7 @@ void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
     if (svg == NULL)
     {
         fprintf(html, "<p>SVG не найден.</p>\n</div>\n");
-        tree->dumps_count = tree->dumps_count + 1;
+        tree->dumps_count++;
         return;
     }
 
@@ -159,7 +148,7 @@ void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
     {
         fclose(svg);
         fprintf(html, "<p>SVG пустой.</p>\n</div>\n");
-        tree->dumps_count = tree->dumps_count + 1;
+        tree->dumps_count++;
         return;
     }
 
@@ -168,7 +157,7 @@ void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
     {
         fclose(svg);
         fprintf(html, "<p>Не хватило памяти.</p>\n</div>\n");
-        tree->dumps_count = tree->dumps_count + 1;
+        tree->dumps_count++;
         return;
     }
 
@@ -181,28 +170,19 @@ void DumpTree(FILE* html, GameTree* tree, TreeNode* dump_error_node)
     {
         free(svg_buffer);
         fprintf(html, "<p>Тег <svg> не найден.</p>\n</div>\n");
-        tree->dumps_count = tree->dumps_count + 1;
+        tree->dumps_count++;
         return;
     }
 
-    if (dump_error_node != NULL)
-    {
-        fprintf(html, "<h3>Дамп №%d <span class=\"err\">— ОШИБКА</span></h3>\n",
-                tree->dumps_count);
-    }
+    if (error_node != NULL)
+        fprintf(html, "<h3>Дамп №%d <span class=\"err\">— ОШИБКА</span></h3>\n", tree->dumps_count);
     else
-    {
         fprintf(html, "<h3>Дамп №%d</h3>\n", tree->dumps_count);
-    }
 
     fputs(svg_start, html);
     free(svg_buffer);
 
-    fprintf(html,
-        "<div class=\"meta\">Узлов в дереве: %d</div>\n"
-        "</div>\n",
-        tree->nodes_count);
-
-    tree->dumps_count = tree->dumps_count + 1;
+    fprintf(html, "<div class=\"meta\">Узлов в дереве: %d</div>\n</div>\n", tree->nodes_count);
+    tree->dumps_count++;
     printf("\n  Дамп №%d добавлен в %s\n", tree->dumps_count - 1, HTML_FILE);
 }
